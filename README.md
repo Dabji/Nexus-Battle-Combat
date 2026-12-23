@@ -1,183 +1,278 @@
-# Nexus-Battle-Combat
+<div align="center">
 
-Servicio de Nexus Battles VI para el bounded context **Combat**: salas, batallas por turnos, aleatoriedad y chat.
+<img src="docs/media/logo.webp" alt="The Nexus Battles VI" width="420" />
 
-Implementa Jugar Online: salas y lobby, batallas por turnos con autoridad única del estado, el motor de reglas de combate, el generador centralizado de aleatoriedad y el chat. Es el **único** lugar del producto donde se ejecutan reglas de combate: Missions le pide simulaciones en lugar de duplicarlas.
+# ⚔️ Nexus Battles VI — Combat
 
-Este repositorio contiene código y Pull Requests. No contiene Issues ni Product Backlog: la fuente única de verdad es [Nexus-Battle-Management](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management).
+**El motor de batalla: salas, turnos, azar verificable, chat en vivo e inteligencia artificial.**
 
-- **Decisión que lo crea:** [ADR-019](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/adr/ADR-019-sprint-2-bounded-contexts.md) (`Accepted`)
-- **Épicas:** [EPIC-06 Jugar Online](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/6), [EPIC-08 Misiones (simulaciones)](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/8)
-- **Team propietario:** Team Alfa
-- **Arquitectura interna:** Clean + Hexagonal ([ADR-002](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/adr/ADR-002-backend-stack.md))
-- **Base de datos:** MongoDB, propia y exclusiva ([ADR-005](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/adr/ADR-005-data-strategy.md))
-- **Puerto:** 3006
+<img src="https://img.shields.io/badge/NestJS-11-E0234E?style=for-the-badge&logo=nestjs&logoColor=white" alt="NestJS 11" />
+<img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
+<img src="https://img.shields.io/badge/MongoDB-datos-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB datos" />
+<img src="https://img.shields.io/badge/ONNX%20Runtime-IA-005CED?style=for-the-badge&logo=onnx&logoColor=white" alt="ONNX Runtime IA" />
+<img src="https://img.shields.io/badge/Pruebas-235%20archivos-C21325?style=for-the-badge&logo=jest&logoColor=white" alt="Pruebas 235 archivos" />
+<img src="https://img.shields.io/badge/Licencia-MIT-F2C14E?style=for-the-badge" alt="Licencia MIT" />
 
-## Estado
+<img src="docs/media/demo.gif" alt="Ana elige a su rival, lanza un golpe crítico y gana la batalla" width="800" />
 
-**Andamiaje desplegado.** Desde el 2026-09-16 corre en producción en el nodo `app` y Caddy le envía `https://nexus.simuladorupbbga.app/api/v1/combat*`. Arranca, verifica identidad, firma y comprueba el contrato interno, expone sus sondas y conecta con su base, que ya existe con usuario propio.
+[🎯 Qué hace](#-qué-hace) · [🧱 Arquitectura](#-arquitectura) · [🎲 El azar](#-el-azar) · [🤖 La IA](#-la-ia) · [🔧 Cómo se hizo](#-cómo-se-hizo) · [🚀 Pruébalo](#-pruébalo-en-tu-equipo) · [🇺🇸 English](#-english)
 
-**No tiene todavía ninguna ruta de negocio ni ninguna tabla o colección**: las añade cada Historia de Usuario. Mientras tanto, cualquier ruta bajo ese prefijo responde `404` desde NestJS.
+</div>
 
-### Motor pseudoaleatorio (HU-24)
+---
 
-**Generador implementado** (Mersenne Twister MT19937 → Box-Müller → índice 1..8000), registrado en la raíz de composición como `RANDOM_SEQUENCE_FACTORY`. **No es el motor de combate**: todavía no hay turnos, ataque, tabla de efectos (HU-25) ni selección de semilla (HU-26), y **ningún caso de uso ni endpoint lo consume aún**. La semilla y el estado son solo del servidor. Ver [docs/hu-24-randomness-engine.md](docs/hu-24-randomness-engine.md).
+## 🎯 Qué hace
 
-### Tabla de control de efectos aleatorios (HU-25)
+Combat es el servicio detrás de **Jugar Online**. Es el **único lugar del juego donde existen las reglas de combate**: si una misión o un torneo necesitan resolver una pelea, se la piden a él.
 
-**Implementada la resolución `RandomIndex` (HU-24) → fila → efecto, magnitud y porcentaje**: tabla de 8000 filas para los ocho tipos de héroe (Tabla 21 del documento oficial; los sanadores, sin distribución en el documento, con «no causar daño» = 100 % por decisión de diseño), mecánica de modificadores (+6 % de crítico compensado desde «no causar daño», Tabla 23) y su inversa (reducciones), el crítico 120–180 % materializado por la posición de la fila y el caso de uso `ResolveRandomEffect`. `BuildHeroEffectTable` construye la **tabla vigente del héroe equipado real** a partir de su `subtype` y sus `activeEffects` (Player-Inventory): `CRITICAL_CHANCE INCREASE PERCENTAGE` sobre uno mismo la modifica (100 pb = +1 punto porcentual absoluto), y los efectos que actúan sobre quien ataca al portador (`-2 % de crítico` y `-1 al ataque del oponente`) se aplican al preparar un golpe. Los efectos condicionados y temporales quedan en `pendingEffects`. **No hay endpoint público.** Ver [docs/hu-25-effect-control-table.md](docs/hu-25-effect-control-table.md).
+|                 |                                                                       |
+| --------------- | --------------------------------------------------------------------- |
+| 🚪 **Salas**    | Jugador vs Jugador en 1v1, 2v2 y 3v3, y Jugador vs Máquina en 1v1     |
+| ⏱️ **Turnos**   | 30 segundos por turno y 6 minutos por batalla                         |
+| 🗡️ **Acciones** | Ataque básico, habilidades y épicas, con Poder y recarga              |
+| 🏁 **Final**    | Por eliminación, por desconexión (30 s para volver) o por tiempo      |
+| 💰 **Premios**  | Apuestas de créditos, cofres y objetos del rival                      |
+| 💬 **Chat**     | En el lobby y en cada sala, con filtro de lenguaje ofensivo           |
+| 🤖 **IA**       | Rival automático, y un ciclo completo para entrenar y evaluar modelos |
 
-### Inicio de batalla y orden de turnos (HU-17)
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/media/lobby.gif" alt="Creación de una sala y mensaje en el chat" /><br /><sub>Crear sala y chatear</sub></td>
+<td align="center" width="50%"><img src="docs/media/arena-3v3.webp" alt="Batalla 3 contra 3" /><br /><sub>Arena 3 vs 3</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/media/sala.webp" alt="Sala de espera con dos equipos" /><br /><sub>Sala de espera</sub></td>
+<td align="center" width="50%"><img src="docs/media/victoria.webp" alt="Resultado con créditos, cofre y apuesta ganada" /><br /><sub>Resultado y premios</sub></td>
+</tr>
+</table>
 
-**Implementado** el inicio de batalla desde una sala `PREPARING` (`POST /api/v1/combat/rooms/{roomId}/start`, idempotente, revalida la elegibilidad precombate de HU-16), la **cola de turnos inmutable** generada con el motor de HU-24 (muestreo por rechazo, sin sesgo; alternancia de equipos; solo equipos del mismo tamaño; sin estadísticas), el avance de turno **del lado del servidor** (`CompleteBattleTurn`, sin ruta pública), `battleStarted`/`turnAdvanced` con `seq`, y el WebSocket de ADR-020 completo (**ticket de un solo uso**, `resume`/`snapshot`, latido, 16 KiB). La batalla se guarda en el mismo documento de la sala (migración `005`). El ataque básico (HU-18) ya es el primer consumidor del avance de turno; las habilidades llegaron con HU-19 y el fin de batalla con HU-21. Semilla: la validada por HU-26 (`COMBAT_RANDOM_SEED`, por defecto 3.000.000); el ciclo de vida de la secuencia (por proceso, por batalla, cursor) es una decisión técnica separada y **no** se establece como requisito. Ver [docs/hu-17-turn-order.md](docs/hu-17-turn-order.md).
+<sub>Las pantallas son de [Nexus-Battle-Web](https://github.com/Dabji/Nexus-Battle-Web), grabadas con datos de prueba.</sub>
 
-### Participante IA para JcE (HU-93.1)
+## 🧱 Arquitectura
 
-**Implementada la preparación autoritativa del bot** al iniciar una sala JcE: Combat consume el contrato interno HMAC de Catalog, selecciona cualquier héroe activo, construye un loadout efímero compatible, aplica sus efectos con la semántica vigente de Player-Inventory y ejecuta el roll exacto de 5 % para una única épica compatible. El bot conserva `playerId = null`; no tiene cuenta, inventario ni ownership artificial. Chamán y Médico permanecen como soporte puro (`attack`/`damage` nulos) y cualquier contradicción ofensiva en sus habilidades o épicas se rechaza. Esta entrega solo prepara el snapshot; el turno automático corresponde a HU-93.2 y Tournament queda fuera del alcance. Ver [docs/hu-93-ai-participant-preparation.md](docs/hu-93-ai-participant-preparation.md).
+Clean + Hexagonal: el dominio no conoce NestJS ni MongoDB, y ESLint lo comprueba en cada PR.
 
-### Turno automático de IA en JcE 1v1 (HU-93.2)
+```mermaid
+flowchart LR
+  web["🎮 Web"] -->|"HTTP + WebSocket"| entrada
+  otros["🗺️ Missions<br/>🏆 Tournament"] -->|"HTTP firmado (HMAC)"| entrada
+  subgraph combat["⚔️ Combat"]
+    direction LR
+    entrada["Adaptadores<br/>de entrada"] --> casos["Casos de uso"] --> dominio["Dominio<br/>reglas de batalla"]
+    casos --> salida["Adaptadores<br/>de salida"]
+  end
+  salida --> mongo[("MongoDB")]
+  salida -->|"reservas y premios"| externos["🎒 Player-Inventory<br/>💰 Wallet · 📚 Catalog"]
+```
 
-**Implementado el turno automático del participante `AI`** en una sala JcE 1v1 (`PVE`, sin Torneo): `ExecuteAiTurn` construye `BattleDecisionState`, genera `LegalAction[]` (sin lanzar cuando no hay candidatas) y decide con `DecisionPolicySelector` — hoy sin política entrenable real, el fallback fijo es `RuleBasedPolicy` (Management#558), nunca `RandomPolicy`. La acción decidida se revalida y ejecuta por las mismas rutas autoritativas que una acción humana (`executeForActorExclusively`), sin un segundo motor de combate ni `playerId` ficticio. Con cero acciones legales (soporte puro) cierra el turno con `END_TURN` (`decisionSource: SYSTEM`, `schemaVersion: 2`, migración `024`), sin ataque, sin curación ni RNG de combate; `END_TURN` nunca es un `ActionIntent` que una política pueda escoger. `AiTurnTrigger` dispara el turno de forma fail-open tras `StartBattle` y tras cada acción humana válida, dentro del mismo bloqueo de sala que serializa el resto de comandos. Ver [docs/hu-93-ai-turn-execution.md](docs/hu-93-ai-turn-execution.md).
+**Qué pasa cuando atacas**
 
-### Cierre JcE sin recompensas ni drops para la IA (HU-93.3)
+```mermaid
+sequenceDiagram
+  actor J as Jugador
+  participant C as Combat
+  participant D as MongoDB
+  actor R as Rival
+  J->>C: attack + commandId
+  C->>C: valida turno y objetivo
+  C->>C: resuelve ataque, defensa y azar
+  C->>D: guarda la nueva versión de la batalla
+  C-->>J: evento con número de secuencia
+  C-->>R: el mismo evento
+```
 
-**La IA nunca es una entidad económica.** El resultado de una batalla JcE 1v1 sigue siendo normal y autoritativo (gane quien gane, `BattleRoom` queda `FINISHED` y la telemetría registra el `outcome` real), pero la IA no recibe créditos, experiencia, objetos, cofre, recompensa configurada ni drops, y el equipamiento nunca se transfiere entre Humano e IA en ninguna dirección — sin quitarle al humano su recompensa normal de HU-22, que se conserva intacta gane o pierda. La mayor parte de esto ya era correcto en `develop` (`BattleCreditsPolicy` ya asigna `credits: null` a la IA, `CreateRewardWorkflows` ya la ignora, `PersistVersusDropDecision` ya se limita a PVP sin sortear ni consultar inventario). Management#559 cerró dos puntos donde una partida PVE seguía conectándose sin necesidad a HU-30: `StartBattle` capturaba el snapshot de drop de cada humano sin distinguir modo, y `IntervalBattleDropScheduler` barría salas PVE llamando a `closeBattle` contra Player-Inventory aunque nunca hubiera nada que conciliar. Ver [docs/hu-93-ai-finalization.md](docs/hu-93-ai-finalization.md).
+- El cliente **envía intenciones, nunca resultados**.
+- Primero se guarda y **después** se avisa: nadie ve un golpe que no quedó registrado.
+- Repetir un `commandId` devuelve el mismo resultado, así que un reintento no golpea dos veces.
+- Al reconectar se retoma desde el último evento recibido.
+- El WebSocket se abre con un **ticket de un solo uso** que dura 30 segundos; el token de sesión no viaja por él.
 
-### Resultado de un ataque (HU-20)
+## 🎲 El azar
 
-**Implementada la comparación Ataque contra Defensa** (`prepareAttack` y `ResolveAttack`): el Ataque es el efectivo del héroe (Player-Inventory) más el dado de la Tabla 6 (`10 + 1d6`, `10 + 1d8`, `10 + 1d10`), el golpe es efectivo si el Ataque **supera** la Defensa (la igualdad no supera), y **solo entonces** consume un índice más para el efecto de HU-25. **Sin endpoint HTTP**; su consumidor de producción es el ataque básico de HU-18. Ver [docs/hu-20-attack-resolution.md](docs/hu-20-attack-resolution.md).
+Todo número aleatorio nace en el servidor y sigue el mismo camino:
 
-### Ataque básico (HU-18)
+```mermaid
+flowchart LR
+  a["Mersenne Twister<br/>MT19937"] --> b["Box-Müller<br/>distribución normal"] --> c["Índice<br/>1 a 8000"] --> d["Tabla de efectos<br/>del héroe"] --> e["Normal · crítico · resistido<br/>evadido · escape · sin daño"]
+```
 
-**Implementado** el comando `attack` sobre el WebSocket de ADR-020 (`{"type":"attack","commandId","roomId","target":{"teamLabel","seat"}}`): Combat valida el turno y **un** objetivo enemigo con Vida, resuelve Ataque contra Defensa con HU-20 (`prepareAttack` + `ResolveAttack`, sin reescribirlos), materializa el daño (`floor(dañoBase × porcentaje / 100)`, redondeo aclarado en [Management #62](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/62#issuecomment-5761290722)), actualiza la Vida del objetivo y **avanza el turno en una sola escritura** junto con el evento `basicAttackResolved`, que difunde a los participantes **después** de persistir. `StartBattle` congela al empezar un perfil de combate por participante; para humanos usa Player-Inventory y para el bot JcE usa la preparación de HU-93.1. La Vida vive solo en Combat y `BattleView` añade `combatants[]` de forma aditiva. Idempotente por `commandId` (una repetición no sortea, no daña ni avanza), serializado por sala y **sin re-sorteo tras un conflicto de versión**. Migración `007` (ejecutar `npm run migrate` antes de arrancar). **No consume Poder** (Combat aún no modela el Poder de batalla), no incluye el turno autónomo del bot, y no aplica los bonos de daño del equipamiento sin una regla que los componga. Ver [docs/hu-18-basic-attack.md](docs/hu-18-basic-attack.md).
+Cada tipo de héroe tiene su propia tabla de 8000 filas, y subir la probabilidad de crítico mueve filas dentro de ella. La misma semilla reproduce la misma secuencia: así se prueban las batallas. Detalle en [motor pseudoaleatorio](docs/hu-24-randomness-engine.md) y [tabla de efectos](docs/hu-25-effect-control-table.md).
 
-### Habilidades, Poder y recarga (HU-19)
+## 🤖 La IA
 
-**Implementado** el comando `useSkill` sobre el WebSocket de ADR-020 (`{"type":"useSkill","commandId","roomId","abilityId","target":{"teamLabel","seat"}}`): la habilidad es **la acción del turno** (un ataque mejorado por los modificadores propios de la habilidad) y se resuelve con HU-20 (`prepareAttack` + `ResolveAttack`). Combat valida el turno, **un** objetivo enemigo con Vida, que la habilidad sea del héroe del actor, que su efecto esté soportado y que no esté en **recarga**; cobra el **Poder** con `spendPower` de HU-11 y **avanza el turno en una sola escritura** junto con el evento `skillUsed`, que difunde **después** de persistir. **Poder insuficiente no es un error: la acción se degrada a un ataque básico** (`basicAttackResolved` con `degradedFrom`), con el Poder y la recarga intactos (HU-11). El Poder inicia en el máximo y regenera +2 al comenzar el turno propio; la recarga cuenta turnos propios. `StartBattle` congela `maxPower` y las habilidades del héroe con la misma respuesta de Player-Inventory (que ahora publica `abilities`); `BattleView.combatants[]` añade `power` y `skills[]` de forma aditiva. Idempotente por `commandId`, serializado por sala y **sin re-sorteo tras un conflicto de versión**. Migración `008` (ejecutar `npm run migrate` antes de arrancar). Solo se ejecutan los **modificadores propios de Ataque o Daño**: 10 de las 24 habilidades del Catalog desplegado; el resto (curación, reanimación, inmunidad, reflejo, duraciones, condiciones…) responde `UNSUPPORTED_SKILL_EFFECT`. **La habilidad épica NO está implementada**: depende de HU-31, que no define de dónde sale la épica activa. Ver [docs/hu-19-skills.md](docs/hu-19-skills.md).
+El rival de Jugador vs Máquina decide con **reglas**. Además construimos el ciclo completo para que una red neuronal pudiera sustituirlo:
 
-### Finalización de batalla (HU-21)
+```mermaid
+flowchart LR
+  p["Decisiones de<br/>batallas"] --> t["Maestro MCTS<br/>128 simulaciones"] --> e["Entrenamiento<br/>PyTorch"] --> o["Modelo<br/>ONNX"] --> v{"¿Supera los<br/>umbrales?"}
+  v -->|"sí"| act["Se activa"]
+  v -->|"no"| rec["Se rechaza"]
+```
 
-**Implementada** la finalización por las tres causas del contrato (`hu-21-battle-finish-v1`): **eliminación** (en la misma escritura de la acción letal, con el evento de la acción y `battleFinished` de `seq` contiguo), **desconexión** con gracia de **30 s** para reconectar desde la última conexión de batalla, y **vencimiento global de 6 minutos** (gana el mayor porcentaje de vida por producto cruzado entero; empate de porcentaje → mayor vida absoluta; empate total → `NO_WINNER`, pendiente del PO). El **turno de 30 s** que vence pierde el turno y no cierra la batalla. El estado terminal `FINISHED` guarda un **resultado único** (`result` en `snapshot`, en `GET /rooms/{id}` y en el evento `battleFinished`), restaura el **Poder** (HU-11) en la vista final, cierra el chat de la sala y **libera** las conexiones (sin cerrar sockets) y los vencimientos. El tiempo sale siempre de `ClockPort`: barrido de 1 s más **liquidación perezosa** en cada comando; los vencimientos globales y de turno sobreviven al reinicio. La señal a consumidores (HU-22/23/30/29/09) se publica **una vez** por el puerto de resultados: aquí **solo escribe un registro** con `roomId`, `reason`, `outcome` y `winnerTeamLabel`; los **créditos del §7.6 viajan como derecho, no se acreditan** (pendiente de ratificar por el PO). Migración `009` (ejecutar `npm run migrate` antes de arrancar). **Aviso:** una sala `IN_BATTLE` anterior a HU-21 que ya superó los 6 minutos se cierra sola en el primer barrido. Ver [docs/hu-21-battle-finish.md](docs/hu-21-battle-finish.md).
+La evaluación enfrentó cuatro políticas en **1392 combates acelerados** con el motor real y las mismas semillas:
 
-### Salas activas del jugador (volver a mi sala)
+| Enfrentamiento         | Combates | Gana la primera | Gana la segunda | Sin terminar |
+| ---------------------- | :------: | :-------------: | :-------------: | :----------: |
+| MCTS vs reglas         |    64    |     **48**      |        8        |      8       |
+| MCTS vs azar           |    64    |     **37**      |       19        |      8       |
+| MCTS vs red neuronal   |    64    |     **41**      |       16        |      7       |
+| Red neuronal vs reglas |   400    |     **232**     |       116       |      52      |
+| Red neuronal vs azar   |   400    |       160       |     **231**     |      9       |
+| Reglas vs azar         |   400    |       53        |     **290**     |      57      |
 
-`GET /api/v1/combat/me/rooms` devuelve las salas **no terminales** (`WAITING_FOR_PLAYERS`, `PREPARING`, `IN_BATTLE`) en las que participa el jugador autenticado, más las que **creó** y siguen esperando jugadores (crear una sala no une al creador salvo que apueste), de la más reciente a la más antigua, con la misma vista que `GET /rooms/{id}` (la apuesta ajena no se expone). El jugador sale **solo** del testimonio. Existe porque el listado público solo muestra salas en espera con cupo: una sala propia llena, preparándose o en batalla solo se recuperaba conociendo su id. Un jugador puede estar en varias salas a la vez. Migración `012` (índices `teams.participants.playerId` + `status` y `createdBy` + `status`, solo aditiva).
+> [!IMPORTANT]
+> **La red neuronal no llegó a producción, y es el resultado correcto.** Se entrenó con pocos datos sintéticos, pensados para probar el proceso, y perdió contra el azar. En la prueba de extremo a extremo, la promoción automática la rechazó: no alcanzó el 60 % de victorias exigido contra el azar y dejó combates sin terminar. No bajamos el umbral para que pasara.
 
-### Chat del lobby y de las salas (HU-13)
+Los datos completos están en la [evidencia de la evaluación](docs/evidence/en-036-5-full-run-20261007/summary.md) y en la [prueba de aprendizaje continuo](docs/en-037-continuous-learning-e2e.md).
 
-**Implementado** sobre el WebSocket de ADR-020 (`/api/v1/combat/realtime`), dentro del gateway existente: dos contextos —el **lobby** (la vista general de Jugar Online, un canal global) y **cada sala** (solo sus participantes humanos, mientras la sala esté activa)—, con comandos `chat.subscribe` / `chat.send` / `chat.unsubscribe`, procesado una sola vez por `commandId`, `seq` por canal, persistencia **antes** de difundir y recuperación con `lastSeq`. Longitud 500, frecuencia 5 cada 10 s y retención configurables (las cifras las ratificó el PO por chat; **la retención de 7 días no tiene ninguna fuente y el PO debe fijarla**). **Censura server-side del lenguaje ofensivo** con `#` antes de persistir y difundir (`ChatProfanityPolicy`; el mensaje no se rechaza), **sin desplegar** (`main` va por detrás de `develop`; exige la migración `006`, que va después de la `005` de HU-17) y **una sola réplica** (ADR-020). El chat de la sala queda **abierto también durante la batalla** (`IN_BATTLE`) y **se cierra al finalizar** (`FINISHED`, HU-21): decisiones técnicas derivadas de «sala activa», pendientes de confirmar por el PO. Al empezar se encontraron dos defectos de HU-15.2 que dejaban sin funcionar el WebSocket entero; HU-17 corrigió por su cuenta el registro del gateway y la carrera de `auth` desapareció con el ticket de un solo uso. Ver [docs/hu-13-chat.md](docs/hu-13-chat.md).
+## 🔧 Cómo se hizo
 
-### Salas internas de torneo SOLO/DUO/TRIO (HU-85)
+Combat nació en el segundo sprint a cargo de **Team Alfa**. Cada regla salió del documento oficial del juego y de su historia de usuario; las dudas las resolvía el Product Owner.
 
-Preparación e inicio de justas con dos lados completos de 1, 2 o 3 humanos,
-mediante las rutas internas HMAC autorizadas exclusivamente a Tournament.
-Contrato histórico DUO compatible; ampliación v3 con modalidad/tamaño explícitos,
-huella de intención versionada y migración aditiva 026. Reutiliza StartBattle y
-el límite global de seis minutos. Ver
-[contrato, migración y evidencia](docs/hu-85-tournament-cardinality.md).
+**Lo que se complicó**
 
-## Qué posee este contexto
+- **Cofres que nunca llegaban.** Se quedaban atascados porque Combat enviaba un identificador legible y el inventario exigía un UUID. Peor aún: trataba ese rechazo como un fallo pasajero y reintentaba sin fin. Se corrigieron el identificador y los reintentos.
+- **Una base sin migrar.** El servicio respondía sano en producción mientras su base no tenía aplicadas las migraciones 002 a 011. Que un contenedor diga «healthy» no demuestra que el producto funcione.
+- **Una prueba con fecha de caducidad.** Un test comparaba con una fecha fija y empezó a fallar solo, días después de integrarse.
 
-- Salas y lobby: modalidad, cupo, composición humana/IA, recompensa, estado.
-- Batallas: participantes, orden de turnos, vida, Poder, efectos activos y bitácora.
-- Semillas y simulaciones (para reproducir un resultado sin exponerlo mientras está abierto).
-- Mensajes de chat de sala y lobby.
+## 🚀 Pruébalo en tu equipo
 
-Ningún otro servicio accede a este almacén, ni directamente ni con claves foráneas.
+Necesitas **Node.js 24**. Por defecto guarda en memoria, así que no hace falta Docker ni MongoDB:
 
-## Historias de Usuario que viven aquí
+```bash
+git clone https://github.com/Dabji/Nexus-Battle-Combat.git
+cd Nexus-Battle-Combat
+npm ci
+npm run build
+npm start
+```
 
-| HU    | Historia                                                                                                                           |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| HU-14 | [Crear sala de batalla](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/23)                                      |
-| HU-15 | [Unirse a una sala de batalla existente](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/24)                     |
-| HU-16 | [Validar equipamiento del héroe antes del combate](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/25)           |
-| HU-13 | [Chat en sala de batalla y en el lobby](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/22)                      |
-| HU-24 | [Generar variable pseudoaleatoria de alta precisión](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/71)         |
-| HU-25 | [Aplicar tabla de control de efectos aleatorios](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/72)             |
-| HU-26 | [Selección y validación estadística de la semilla](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/73)           |
-| HU-17 | [Determinar orden de turnos](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/26)                                 |
-| HU-20 | [Calcular resultado de un ataque (Ataque vs. Defensa)](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/64)       |
-| HU-18 | [Ejecutar ataque básico](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/62)                                     |
-| HU-19 | [Ejecutar habilidad épica](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/63)                                   |
-| HU-12 | [Prevención de daño entre aliados](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/21)                           |
-| HU-21 | [Determinar condición de finalización de la batalla](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/65)         |
-| HU-23 | [Uso de créditos como apuesta en batalla](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/70)                    |
-| HU-22 | [Entrega de cofre de recompensa por acumulación de créditos](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/69) |
+|                         |                                             |
+| ----------------------- | ------------------------------------------- |
+| Documentación de la API | <http://localhost:3006/api/docs>            |
+| Estado del servicio     | <http://localhost:3006/api/health/ready>    |
+| Salas abiertas          | <http://localhost:3006/api/v1/combat/rooms> |
 
-**HU-11 ([Gestión del recurso Poder](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/20)) ya está cerrada, pero se entregó en Player/Inventory**, no aquí. La regla vive allí como política de dominio (`HeroPowerPolicy`) y su especificación está en [`docs/hu-11-power.md`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Player-Inventory/blob/develop/docs/hu-11-power.md).
+Solo con este servicio puedes explorar la API y crear salas. Para jugar una batalla necesita los perfiles de héroe de [Player-Inventory](https://github.com/Dabji/Nexus-Battle-Player-Inventory).
 
-Combat la **reimplementa a propósito** en `HeroPowerPolicy` (no puede importar código de otro repositorio, ADR-001) y la mantiene alineada con los mismos vectores de prueba de Player/Inventory. Lee el Poder máximo del héroe (`EquippedHero.maxPower`) y, **desde HU-19**, el agregado de batalla guarda el Poder de cada participante (`Combatant.currentPower`), lo cobra con `spendPower` al usar una habilidad y lo regenera con `regenPower` al comenzar el turno propio; el valor viaja en `battle.combatants[].power` (ADR-020). Ver [docs/hu-11-hero-power.md](docs/hu-11-hero-power.md).
+<details>
+<summary><b>🧪 Pruebas</b></summary>
 
-## Integraciones previstas
+```bash
+npm run test:unit
+npm run test:integration
+npm run test:coverage   # falla por debajo del 80 %
+npm run test:db         # MongoDB real con Testcontainers; requiere Docker
+npm run test:perf       # latencia del chat; requiere Docker
+```
 
-- **Player/Inventory** (síncrono, `operationId`): perfil de combate del héroe y compromiso `BATTLE`. El Poder máximo del héroe es `effectiveStats.power` del contrato `equipped-hero`, que Combat modela como `maxPower`.
-- **Wallet** (síncrono, `operationId`): reservar apuestas, transferir al ganador, liberar al cancelar.
-- **Simulación interna de Missions** (`POST /api/internal/v1/combat/simulations`, HMAC): valida el contenido, resuelve encuentros, jefe, Máster y botín, y conserva el resultado por `operationId`. Ver [docs/hu-72-simulation-intake.md](docs/hu-72-simulation-intake.md).
-- **Tiempo real** (ADR-020): WebSocket en `/api/v1/combat/realtime` a través de Caddy. Autentica con un **ticket de un solo uso** (HU-17): se pide por HTTP y se envía como primer mensaje; el JWT no viaja por el socket. Lo usan el aviso de cambios de sala (HU-15.2), la batalla (HU-17) y el chat (HU-13).
+El CI ejecuta además el entrenamiento en Python y una evaluación corta de las políticas de IA.
 
-Detalle en [docs/architecture.md](docs/architecture.md).
+</details>
 
-## Estructura
+<details>
+<summary><b>📁 Estructura</b></summary>
 
 ```text
 src/
-  domain/            Entidades, objetos de valor, políticas y eventos
-  application/       Casos de uso, puertos, DTO y errores
-  adapters/
-    inbound/http/    Controladores, DTO HTTP y guards
-    inbound/ws/      Gateway WebSocket (ADR-020) y el manejador del chat
-    outbound/        Persistencia, identidad, clientes de otros servicios
-  infrastructure/    config, observabilidad, salud, persistencia y composición
+├── domain/          Batalla, turnos, efectos y premios, sin dependencias
+├── application/     Casos de uso, puertos y políticas de decisión
+├── adapters/        HTTP, WebSocket, MongoDB y clientes de otros servicios
+├── evaluation/      Combates acelerados para comparar políticas
+└── infrastructure/  Configuración, modelos de IA y arranque
+ai/                  Datos, entrenamiento y exportación a ONNX (Python 3.13)
 ```
 
-El dominio no importa NestJS, drivers ni adaptadores, y la aplicación depende solo de sus puertos: lo impide ESLint en CI. Los casos de uso son clases sin decoradores registradas con fábricas en `src/infrastructure/bootstrap/app.module.ts`.
+</details>
 
-## Verificación local
+## 📖 Documentación
 
-```bash
-npm ci
-npm run lint
-npm run format:check
-npm run typecheck
-npm run test:coverage
-npm run test:db        # requiere Docker: levanta MongoDB con Testcontainers
-npm run test:perf      # requiere Docker; NO forma parte del CI: latencia del chat con WebSocket real
-npm run build
-```
+- [Guía técnica](docs/guia-tecnica.md): cada historia, contratos y configuración
+- [Arquitectura](docs/architecture.md) · [Turnos](docs/hu-17-turn-order.md) · [Ataque y defensa](docs/hu-20-attack-resolution.md) · [Habilidades](docs/hu-19-skills.md) · [Chat](docs/hu-13-chat.md)
+- [Maestro MCTS](docs/en-036-mcts-teacher.md) · [Entrenamiento](docs/en-036-neural-training.md) · [Evaluación](docs/en-036-ai-evaluation.md) · [Promoción](docs/en-037-automatic-model-promotion.md)
+- [Cómo contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md)
 
-Cobertura mínima del **80 %** en ambas suites; por debajo, el comando falla.
+## 🧩 Parte de Nexus Battles VI
 
-## Configuración
+|     | Repositorio                                                                | Qué hace                                   | Datos / tecnología |
+| --- | -------------------------------------------------------------------------- | ------------------------------------------ | ------------------ |
+| 🎮  | [Web](https://github.com/Dabji/Nexus-Battle-Web)                           | La aplicación: todo lo que ve el jugador   | React              |
+| 🔐  | [Account](https://github.com/Dabji/Nexus-Battle-Account)                   | Registro, sesión, segundo factor y roles   | PostgreSQL         |
+| 🎒  | [Player-Inventory](https://github.com/Dabji/Nexus-Battle-Player-Inventory) | Héroes, equipamiento, cofres e inventario  | MongoDB            |
+| 📚  | [Catalog](https://github.com/Dabji/Nexus-Battle-Catalog)                   | Productos, habilidades y su administración | MongoDB            |
+| 🛒  | [Commerce](https://github.com/Dabji/Nexus-Battle-Commerce)                 | Carrito, pedidos y pago simulado           | PostgreSQL         |
+| ⚔️  | **Combat** ← estás aquí                                                    | Batallas por turnos, chat e IA de combate  | MongoDB            |
+| 🗺️  | [Missions](https://github.com/Dabji/Nexus-Battle-Missions)                 | Misiones, dificultades y recompensas       | PostgreSQL         |
+| 🏆  | [Tournament](https://github.com/Dabji/Nexus-Battle-Tournament)             | Torneos de doble eliminación               | PostgreSQL         |
+| 🔨  | [Auction](https://github.com/Dabji/Nexus-Battle-Auction)                   | Subastas, pujas y puja automática          | PostgreSQL         |
+| 💰  | [Wallet](https://github.com/Dabji/Nexus-Battle-Wallet)                     | Créditos, reservas y apuestas              | PostgreSQL         |
+| 💬  | [Community](https://github.com/Dabji/Nexus-Battle-Community)               | Comentarios, moderación y sanciones        | PostgreSQL         |
+| 🔔  | [Notifications](https://github.com/Dabji/Nexus-Battle-Notifications)       | Avisos en la campana y correos             | MongoDB            |
+| 🤖  | [Chatbot](https://github.com/Dabji/Nexus-Battle-Chatbot)                   | Asistente propio en Python, sin LLM        | PostgreSQL         |
+| ☁️  | [Infrastructure](https://github.com/Dabji/Nexus-Battle-Infrastructure)     | AWS con Terraform, ADR y despliegue        | Terraform          |
+| 📋  | [Management](https://github.com/Dabji/Nexus-Battle-Management)             | Backlog, historias de usuario y Scrum      | GitHub Projects    |
 
-Ver [.env.example](.env.example). Las reglas que hacen fallar el arranque son deliberadas:
+## 👥 Quiénes lo construyeron
 
-| Situación                                             | Resultado                |
-| ----------------------------------------------------- | ------------------------ |
-| `NODE_ENV=production` con `AUTH_MODE=disabled`        | **No arranca** (ADR-004) |
-| `NODE_ENV=production` con `PERSISTENCE_DRIVER=memory` | **No arranca** (ADR-019) |
-| `PERSISTENCE_DRIVER=mongo` sin `MONGODB_URI`          | **No arranca**           |
-| `AUTH_MODE=jwt` sin pool o cliente                    | **No arranca**           |
+<table>
+<tr>
+<td align="center" width="140"><a href="https://github.com/Dabji"><img src="https://github.com/Dabji.png?size=120" width="64" alt="Dabji" /><br /><sub><b>Dabji</b></sub></a><br /><sub>Team Alfa</sub></td>
+<td align="center" width="140"><a href="https://github.com/josemora090525"><img src="https://github.com/josemora090525.png?size=120" width="64" alt="josemora090525" /><br /><sub><b>josemora090525</b></sub></a><br /><sub>Team Alfa</sub></td>
+<td align="center" width="140"><a href="https://github.com/Richard117297"><img src="https://github.com/Richard117297.png?size=120" width="64" alt="Richard117297" /><br /><sub><b>Richard117297</b></sub></a><br /><sub>Team Alfa</sub></td>
+<td align="center" width="140"><a href="https://github.com/MEDINAX-JUAN"><img src="https://github.com/MEDINAX-JUAN.png?size=120" width="64" alt="MEDINAX-JUAN" /><br /><sub><b>MEDINAX-JUAN</b></sub></a><br /><sub>Team Beta</sub></td>
+<td align="center" width="140"><a href="https://github.com/juanpa-arenas-upb"><img src="https://github.com/juanpa-arenas-upb.png?size=120" width="64" alt="juanpa-arenas-upb" /><br /><sub><b>juanpa-arenas-upb</b></sub></a><br /><sub>Team Alfa</sub></td>
+<td align="center" width="140"><a href="https://github.com/StonksUp"><img src="https://github.com/StonksUp.png?size=120" width="64" alt="StonksUp" /><br /><sub><b>StonksUp</b></sub></a><br /><sub>Team Alfa</sub></td>
+</tr>
+<tr>
+<td align="center" width="140"><a href="https://github.com/guishe2207"><img src="https://github.com/guishe2207.png?size=120" width="64" alt="guishe2207" /><br /><sub><b>guishe2207</b></sub></a><br /><sub>Team Gama</sub></td>
+<td align="center" width="140"><a href="https://github.com/mateo181230-cmyk"><img src="https://github.com/mateo181230-cmyk.png?size=120" width="64" alt="mateo181230-cmyk" /><br /><sub><b>mateo181230-cmyk</b></sub></a><br /><sub>Team Beta</sub></td>
+</tr>
+</table>
 
-## Identidad y autorización
+<sub>Según el historial de este repositorio. El equipo completo, de 18 personas, está en [Nexus-Battle-Web](https://github.com/Dabji/Nexus-Battle-Web#-equipo).</sub>
 
-- **Toda ruta nace protegida.** El guard es global; abrir una ruta exige `@Public()`.
-- La identidad sale del token de acceso verificado contra el JWKS del pool (`aws-jwt-verify`), nunca del cuerpo ni de la URL.
-- `@Roles(...)` restringe por rol; `SUPER_ADMINISTRATOR` satisface lo que se exige a `ADMINISTRATOR`, y no al revés.
-- Las rutas `@InternalOnly()` exigen firma HMAC-SHA256 (`x-internal-service`, `x-internal-timestamp`, `x-internal-signature`) de un servicio de la lista `INTERNAL_CALLERS`. Sin secreto configurado responden `503`. Caddy bloquea `/api/internal*` desde fuera.
+## 📄 Licencia
 
-## Sondas
+Código bajo [licencia MIT](LICENSE). Proyecto académico de la Universidad Pontificia Bolivariana (UPB). El arte y la marca que aparecen en las capturas se rigen por el [inventario de recursos de Web](https://github.com/Dabji/Nexus-Battle-Web/blob/main/docs/assets/inventario-activos.md).
 
-| Ruta                    | Semántica                                     |
-| ----------------------- | --------------------------------------------- |
-| `GET /api/health/live`  | El proceso responde. No consulta dependencias |
-| `GET /api/health/ready` | Hace ping a MongoDB. `503` si no responde     |
-| `GET /api/version`      | Servicio, versión y entorno                   |
+---
 
-## Ramas
+<div align="center">
 
-`main` y `develop` están protegidas. Todo Pull Request va a **`develop`**; `main` solo recibe la promoción completa de `develop`, y el workflow `Flujo de ramas` lo hace cumplir. Ver [CONTRIBUTING.md](CONTRIBUTING.md).
+## 🇺🇸 English
 
-## Licencia
+</div>
 
-Licensing pending project governance.
+**Combat** is the battle engine of Nexus Battles VI, a browser RPG built by students at Universidad Pontificia Bolivariana, Colombia. It is the only place in the game where combat rules exist.
+
+- **Server authority:** clients send intentions; the server validates, resolves, stores and only then broadcasts over WebSocket. Retrying a command never hits twice.
+- **Verifiable randomness:** Mersenne Twister → Box-Müller → an 8000-row effect table per hero type, reproducible from a seed.
+- **An honest AI pipeline:** an MCTS teacher labels decisions, PyTorch trains a model and ONNX Runtime serves it. In 1,392 accelerated battles MCTS beat every other policy, while the neural model lost to random play. In an end-to-end run the promotion gate **rejected** the candidate, so the rule-based opponent stayed in production.
+- **Clean + Hexagonal**, 235 test files and an 80% coverage floor.
+
+**Run it:** `npm ci && npm run build && npm start` with Node.js 24. It stores data in memory by default; API docs at <http://localhost:3006/api/docs>.
+
+<details>
+<summary><b>All 15 repositories</b></summary>
+
+|     | Repository                                                                 | What it does                               | Data / tech     |
+| --- | -------------------------------------------------------------------------- | ------------------------------------------ | --------------- |
+| 🎮  | [Web](https://github.com/Dabji/Nexus-Battle-Web)                           | The app: everything the player sees        | React           |
+| 🔐  | [Account](https://github.com/Dabji/Nexus-Battle-Account)                   | Sign-up, sessions, second factor and roles | PostgreSQL      |
+| 🎒  | [Player-Inventory](https://github.com/Dabji/Nexus-Battle-Player-Inventory) | Heroes, gear, chests and inventory         | MongoDB         |
+| 📚  | [Catalog](https://github.com/Dabji/Nexus-Battle-Catalog)                   | Products, skills and their back office     | MongoDB         |
+| 🛒  | [Commerce](https://github.com/Dabji/Nexus-Battle-Commerce)                 | Cart, orders and simulated checkout        | PostgreSQL      |
+| ⚔️  | **Combat** ← you are here                                                  | Turn-based battles, chat and combat AI     | MongoDB         |
+| 🗺️  | [Missions](https://github.com/Dabji/Nexus-Battle-Missions)                 | Missions, difficulties and rewards         | PostgreSQL      |
+| 🏆  | [Tournament](https://github.com/Dabji/Nexus-Battle-Tournament)             | Double-elimination tournaments             | PostgreSQL      |
+| 🔨  | [Auction](https://github.com/Dabji/Nexus-Battle-Auction)                   | Auctions, bids and auto-bid                | PostgreSQL      |
+| 💰  | [Wallet](https://github.com/Dabji/Nexus-Battle-Wallet)                     | Credits, holds and stakes                  | PostgreSQL      |
+| 💬  | [Community](https://github.com/Dabji/Nexus-Battle-Community)               | Comments, moderation and sanctions         | PostgreSQL      |
+| 🔔  | [Notifications](https://github.com/Dabji/Nexus-Battle-Notifications)       | In-app alerts and emails                   | MongoDB         |
+| 🤖  | [Chatbot](https://github.com/Dabji/Nexus-Battle-Chatbot)                   | In-house Python assistant, no LLM          | PostgreSQL      |
+| ☁️  | [Infrastructure](https://github.com/Dabji/Nexus-Battle-Infrastructure)     | AWS with Terraform, ADRs and deployment    | Terraform       |
+| 📋  | [Management](https://github.com/Dabji/Nexus-Battle-Management)             | Backlog, user stories and Scrum            | GitHub Projects |
+
+</details>
+
+Code under the [MIT License](LICENSE). Academic project of the Universidad Pontificia Bolivariana (UPB).
