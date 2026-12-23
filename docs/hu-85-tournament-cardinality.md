@@ -111,6 +111,6 @@ El repositorio base de salas también admite `MONGO_TEST_URI`, con una base UUID
 aislada, para comprobar las salas públicas y DUO históricas contra el mismo motor
 real sin Docker.
 
-Refs Nexus-Battle-VI/Nexus-Battle-Management#470
-Refs Nexus-Battle-VI/Nexus-Battle-Management#465
-Refs Nexus-Battle-VI/Nexus-Battle-Management#517
+Refs Dabji/Nexus-Battle-Management#470
+Refs Dabji/Nexus-Battle-Management#465
+Refs Dabji/Nexus-Battle-Management#517

@@ -1,16 +1,16 @@
 # HU-22 - Créditos de victoria y cofre de recompensa (orquestación en Combat)
 
-> Estado: **implementado en Combat** (Task [#429](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/429)) sobre el contrato
-> [`hu-22-reward-contract-v1`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-22-reward-contract-v1.md)
-> (Task [#427](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/427)). Depende de Wallet (Task
-> [#428](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/428)) y Player-Inventory (Task
-> [#430](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/430)).
+> Estado: **implementado en Combat** (Task [#429](https://github.com/Dabji/Nexus-Battle-Management/issues/429)) sobre el contrato
+> [`hu-22-reward-contract-v1`](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-22-reward-contract-v1.md)
+> (Task [#427](https://github.com/Dabji/Nexus-Battle-Management/issues/427)). Depende de Wallet (Task
+> [#428](https://github.com/Dabji/Nexus-Battle-Management/issues/428)) y Player-Inventory (Task
+> [#430](https://github.com/Dabji/Nexus-Battle-Management/issues/430)).
 
 ## Trazabilidad
 
 | Elemento            | Referencia                                                                                                                                                          |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Historia de usuario | [HU-22 #69](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/69) · RF-22 · EPIC-06                                                                 |
+| Historia de usuario | [HU-22 #69](https://github.com/Dabji/Nexus-Battle-Management/issues/69) · RF-22 · EPIC-06                                                                           |
 | Bloqueada por       | HU-21 (#65), **cerrada**. Consume `BattleFinishedNotification` sin reabrirla                                                                                        |
 | Aclaraciones del PO | Management #69, comentarios del 2026-09-22 (timezone `America/Bogota`, reward table, regla post-2/2, cofre de reveal inmediato)                                     |
 | Arquitectura        | ADR-019 (Wallet dueño del saldo/progreso; Combat dueño del workflow y del RNG), ADR-021 (`RandomSequencePort`, índice uniforme 1..8000 — reutilizado, no reabierto) |
@@ -98,4 +98,4 @@ Ningún fallo revierte un crédito ya acreditado por Wallet (HU-22 §66). Un fal
 
 ## Fuera de alcance de esta Task
 
-Web (HU-22.5, [#431](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/431)); HU-23 (apuesta), HU-30 (caída de ítems), HU-10 (recompensa de misión); cambios a HU-21/HU-24/HU-25/HU-26.
+Web (HU-22.5, [#431](https://github.com/Dabji/Nexus-Battle-Management/issues/431)); HU-23 (apuesta), HU-30 (caída de ítems), HU-10 (recompensa de misión); cambios a HU-21/HU-24/HU-25/HU-26.

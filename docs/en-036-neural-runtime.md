@@ -1,8 +1,8 @@
 # EN-036.4 — NeuralPolicy con ONNX Runtime en Combat
 
-Management [#568](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/568),
-hijo de [EN-036 #555](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/555).
-Depende de [EN-036.3 #567](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/567)
+Management [#568](https://github.com/Dabji/Nexus-Battle-Management/issues/568),
+hijo de [EN-036 #555](https://github.com/Dabji/Nexus-Battle-Management/issues/555).
+Depende de [EN-036.3 #567](https://github.com/Dabji/Nexus-Battle-Management/issues/567)
 (ver [`en-036-neural-training.md`](en-036-neural-training.md)): este PR **no
 entrena nada**. Toma el contrato ya congelado por `#567`
 (`candidate_features [N, 72] → scores [N]`, opset 18) y lo lleva al runtime

@@ -3,7 +3,7 @@
 Trazabilidad: `RF-11` → Management `#20` (cerrada) → `HeroPowerPolicy`.
 
 La regla del Poder se especificó y se entregó en Player/Inventory
-([`docs/hu-11-power.md`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Player-Inventory/blob/develop/docs/hu-11-power.md)).
+([`docs/hu-11-power.md`](https://github.com/Dabji/Nexus-Battle-Player-Inventory/blob/develop/docs/hu-11-power.md)).
 Combat es quien conserva el Poder de cada participante durante la batalla (ADR-019), así que
 es quien la aplica. Este documento dice qué hay ya en Combat, cómo debe usarlo el agregado de
 batalla y qué falta.

@@ -1,17 +1,17 @@
 # HU-21 - Determinar condicion de finalizacion de la batalla
 
-> Estado: **implementado en Combat** (Task [#418](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/418)) sobre el contrato
-> [`hu-21-battle-finish-v1`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-21-battle-finish-v1.md)
-> (Task [#417](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/417)). La interfaz de resultado
-> ([#419](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/419)) y la validacion integrada
-> ([#420](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/420)) son Tasks aparte. Este documento distingue en cada punto
+> Estado: **implementado en Combat** (Task [#418](https://github.com/Dabji/Nexus-Battle-Management/issues/418)) sobre el contrato
+> [`hu-21-battle-finish-v1`](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-21-battle-finish-v1.md)
+> (Task [#417](https://github.com/Dabji/Nexus-Battle-Management/issues/417)). La interfaz de resultado
+> ([#419](https://github.com/Dabji/Nexus-Battle-Management/issues/419)) y la validacion integrada
+> ([#420](https://github.com/Dabji/Nexus-Battle-Management/issues/420)) son Tasks aparte. Este documento distingue en cada punto
 > que es requisito explicito, decision solicitada por el PO, decision elegida y **pendiente de ratificar**, decision tecnica o pendiente.
 
 ## Trazabilidad
 
 | Elemento            | Referencia                                                                                                                                                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Historia de usuario | [HU-21 - Determinar condicion de finalizacion de la batalla](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/65) (#65) - RF-21 - EPIC-06                                                                      |
+| Historia de usuario | [HU-21 - Determinar condicion de finalizacion de la batalla](https://github.com/Dabji/Nexus-Battle-Management/issues/65) (#65) - RF-21 - EPIC-06                                                                                |
 | Bloqueada por       | HU-17 (#26), HU-18 (#62), HU-19 (#63) y HU-20 (#64), todas cerradas                                                                                                                                                             |
 | Consumida por       | HU-22 (#69), HU-23 (#70), HU-30 (#77), HU-29 (#76) y HU-09 (#18): **no se implementan aqui**; esta HU entrega el estado terminal y la notificacion                                                                              |
 | Arquitectura        | ADR-019 (Combat unica autoridad), ADR-020 (WebSocket con `commandId`, `seq`, persistir antes de difundir; «cuando una desconexion se convierte en abandono es regla de producto»). No se usa ADR-021: la finalizacion no sortea |
