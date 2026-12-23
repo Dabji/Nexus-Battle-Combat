@@ -8,7 +8,7 @@ Gracias por tu interés. **Nexus Battles VI** fue un proyecto académico de la U
 
 ## Antes de empezar
 
-- Para un error o una idea, abre primero un [issue](https://github.com/Dabji/Nexus-Battle-Combat/issues) y cuéntanos el caso.
+- Los issues de los 15 repositorios se llevan en [Management](https://github.com/Dabji/Nexus-Battle-Management/issues). Para un error o una idea, abre uno allí e indica que es de `Nexus-Battle-Combat`.
 - Una vulnerabilidad **no** va en un issue: sigue la [política de seguridad](SECURITY.md).
 - Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md).
 
@@ -65,7 +65,7 @@ La cobertura mínima es del **80 %**: por debajo, el comando falla.
 
 Thanks for your interest. **Nexus Battles VI** was an academic project at UPB and its main development ended in October 2026. Fixes, documentation improvements and questions are still welcome.
 
-1. Open an [issue](https://github.com/Dabji/Nexus-Battle-Combat/issues) first for bugs and ideas. Report vulnerabilities through the [security policy](SECURITY.md) instead.
+1. Issues for all 15 repositories live in [Management](https://github.com/Dabji/Nexus-Battle-Management/issues). Open one there first for bugs and ideas, and say it is about `Nexus-Battle-Combat`. Report vulnerabilities through the [security policy](SECURITY.md) instead.
 2. Fork the repository and branch from `develop`: `feat/…`, `fix/…`, `docs/…`.
 3. Use [Conventional Commits](https://www.conventionalcommits.org/).
 4. Run the checks listed above.
