@@ -1,13 +1,13 @@
 # HU-19 — Ejecutar habilidad épica (habilidades especiales, Poder y recarga)
 
-> Estado: **implementado en Combat** (Task [#414](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/414)) sobre el contrato
-> [`hu-19-skills-v1`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-19-skills-v1.md)
-> (Task [#413](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/413)). Web ([#415](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/415))
-> y la validación 1 contra 1 ([#416](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/416)) son Tasks aparte. Este documento
+> Estado: **implementado en Combat** (Task [#414](https://github.com/Dabji/Nexus-Battle-Management/issues/414)) sobre el contrato
+> [`hu-19-skills-v1`](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-19-skills-v1.md)
+> (Task [#413](https://github.com/Dabji/Nexus-Battle-Management/issues/413)). Web ([#415](https://github.com/Dabji/Nexus-Battle-Management/issues/415))
+> y la validación 1 contra 1 ([#416](https://github.com/Dabji/Nexus-Battle-Management/issues/416)) son Tasks aparte. Este documento
 > distingue en cada punto qué es requisito explícito, aclaración formal, decisión confirmada por el PO, decisión técnica o pendiente.
 >
 > **La EJECUCIÓN de la habilidad ÉPICA como acción de turno sigue sin implementar.** HU-31 (#78, contrato
-> [`hu-31-equipped-epic-v1`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-31-equipped-epic-v1.md))
+> [`hu-31-equipped-epic-v1`](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-31-equipped-epic-v1.md))
 > ya resolvió la parte que faltaba aquí: existe una fuente autoritativa de «épica equipada» (Player-Inventory, `HeroEpicSelection`), publicada de forma
 > aditiva en `equipped-hero.epic` y congelada en `CombatProfile.epic` al iniciar la batalla. Lo que SIGUE bloqueado es ejecutarla como acción de turno
 > (comando, costo 0, recarga 2): depende además de que Catalog resuelva su brecha de un solo `specificEffect` por épica
@@ -18,7 +18,7 @@
 
 | Elemento            | Referencia                                                                                                                                                                                                                   |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Historia de usuario | [HU-19 — Ejecutar habilidad épica](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/63) (#63) · RF-19 · EPIC-06                                                                                             |
+| Historia de usuario | [HU-19 — Ejecutar habilidad épica](https://github.com/Dabji/Nexus-Battle-Management/issues/63) (#63) · RF-19 · EPIC-06                                                                                                       |
 | Bloqueada por       | HU-11 (Poder, cerrada), HU-17 (turnos, cerrada) y **HU-31 (#78, abierta)**                                                                                                                                                   |
 | Arquitectura        | ADR-019 (Combat única autoridad), ADR-020 (comandos por WebSocket con `commandId`, `seq`, persistir antes de difundir), ADR-021 (aleatoriedad HU-24/HU-25). Sin ADR nuevo.                                                   |
 | Fuente oficial      | «Proyecto Integrador II»: Tabla 7 (habilidades especiales), Tabla 20 (épicas), Poder (HU-11). Cuando el Catalog y el documento difieren, manda el documento (instrucción del PO); las divergencias están en el contrato §16. |
@@ -113,7 +113,7 @@ El cliente no aporta costo, Poder, recarga, efectos, Ataque, Defensa, Daño, Vid
 
 ## Épica (ejecución bloqueada, HU-31)
 
-- **Resuelto por HU-31** (contrato [`hu-31-equipped-epic-v1`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-31-equipped-epic-v1.md)): existe fuente autoritativa de «épica equipada» (`HeroEpicSelection`, Player-Inventory), publicada aditivamente en `equipped-hero.epic` (ya resuelta vía `applyEpicEffects`, sin reimplementar el resolver) y congelada en `CombatProfile.epic`/`Combatant` al iniciar la batalla, igual patrón que `activeEffects`/`abilities`. `StartTournamentRoom` la hereda gratis vía `StartBattle.startRoom()`, sin lógica propia.
+- **Resuelto por HU-31** (contrato [`hu-31-equipped-epic-v1`](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-31-equipped-epic-v1.md)): existe fuente autoritativa de «épica equipada» (`HeroEpicSelection`, Player-Inventory), publicada aditivamente en `equipped-hero.epic` (ya resuelta vía `applyEpicEffects`, sin reimplementar el resolver) y congelada en `CombatProfile.epic`/`Combatant` al iniciar la batalla, igual patrón que `activeEffects`/`abilities`. `StartTournamentRoom` la hereda gratis vía `StartBattle.startRoom()`, sin lógica propia.
 - **Sigue bloqueado:** ejecutarla como acción de turno (comando, costo 0, recarga 2). El Catalog v1 (`EPICA`) sigue admitiendo **un solo** `specificEffect`; al menos 5 de las 8 épicas de la Tabla 20 combinan varios efectos (`P-HU31-CATALOG-MULTI-EFFECT`, pendiente de un proceso de contrato/ADR aparte con Catalog).
 - Por eso `UseSkill`/`SkillEffectPolicy`/`SkillRealtimeHandler` **no** leen `CombatProfile.epic`, no crean `activeEpic` ni `epicSlot`, y `abilities` solo lleva `HABILIDAD`. Una guarda estática (acotada a esos 3 ficheros de ejecución) lo comprueba. Cuando `P-HU31-CATALOG-MULTI-EFFECT` se resuelva, la ejecución se añade como `hu-19-skills-v2`, sin cambiar el contrato de `useSkill` salvo un identificador nuevo.
 

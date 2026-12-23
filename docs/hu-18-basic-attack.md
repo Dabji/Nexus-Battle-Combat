@@ -1,26 +1,26 @@
 # HU-18 — Ejecutar ataque básico
 
-> Estado: **implementado en Combat** (Task [#410](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/410)) sobre el contrato
-> [`hu-18-basic-attack-v1`](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-18-basic-attack-v1.md)
-> (Task [#409](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/409)). Web ([#411](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/411))
-> y la validación integrada ([#412](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/412)) son Tasks aparte. Este documento
+> Estado: **implementado en Combat** (Task [#410](https://github.com/Dabji/Nexus-Battle-Management/issues/410)) sobre el contrato
+> [`hu-18-basic-attack-v1`](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-18-basic-attack-v1.md)
+> (Task [#409](https://github.com/Dabji/Nexus-Battle-Management/issues/409)). Web ([#411](https://github.com/Dabji/Nexus-Battle-Management/issues/411))
+> y la validación integrada ([#412](https://github.com/Dabji/Nexus-Battle-Management/issues/412)) son Tasks aparte. Este documento
 > distingue en cada punto qué es requisito explícito, aclaración formal, decisión técnica o pendiente.
 
 ## Trazabilidad
 
-| Elemento            | Referencia                                                                                                                                                                                |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Historia de usuario | [HU-18 — Ejecutar ataque básico](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/62) (#62) · RF-18 · EPIC-06                                                            |
-| Bloqueada por       | HU-17 ([#26](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/26)) y HU-20 ([#64](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/64)), ambas cerradas |
-| Arquitectura        | ADR-019 (Combat única autoridad), ADR-020 (comandos por WebSocket con `commandId`, `seq`, persistir antes de difundir), ADR-021 (aleatoriedad HU-24/HU-25). Sin ADR nuevo.                |
-| Fuente oficial      | «Proyecto Integrador II»: Tabla 6 (Vida, Ataque, Defensa, Daño), §6.1.4 y Tablas 21–23 (efectos), §7.6 (barra de Vida)                                                                    |
+| Elemento            | Referencia                                                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Historia de usuario | [HU-18 — Ejecutar ataque básico](https://github.com/Dabji/Nexus-Battle-Management/issues/62) (#62) · RF-18 · EPIC-06                                                       |
+| Bloqueada por       | HU-17 ([#26](https://github.com/Dabji/Nexus-Battle-Management/issues/26)) y HU-20 ([#64](https://github.com/Dabji/Nexus-Battle-Management/issues/64)), ambas cerradas      |
+| Arquitectura        | ADR-019 (Combat única autoridad), ADR-020 (comandos por WebSocket con `commandId`, `seq`, persistir antes de difundir), ADR-021 (aleatoriedad HU-24/HU-25). Sin ADR nuevo. |
+| Fuente oficial      | «Proyecto Integrador II»: Tabla 6 (Vida, Ataque, Defensa, Daño), §6.1.4 y Tablas 21–23 (efectos), §7.6 (barra de Vida)                                                     |
 
 ## Clasificación de lo decidido
 
 | #   | Tipo                               | Contenido                                                                                                                                                                                                                                                        |
 | --- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Requisito explícito (RF-18)        | Solo en el turno del atacante; **un** objetivo, sin área; **no consume Poder**; disponible sin Poder; Ataque contra Defensa; si produce efecto, la Vida del objetivo se actualiza; después de resolver, el turno finaliza.                                       |
-| 2   | Aclaración formal                  | Redondeo del daño = **`floor`** ([comentario en #62](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/62#issuecomment-5761290722), 2026-09-21). El documento oficial no lo definía; **no es un requisito original**.                            |
+| 2   | Aclaración formal                  | Redondeo del daño = **`floor`** ([comentario en #62](https://github.com/Dabji/Nexus-Battle-Management/issues/62#issuecomment-5761290722), 2026-09-21). El documento oficial no lo definía; **no es un requisito original**.                                      |
 | 3   | Decisión arquitectónica `Accepted` | Combat es la única fuente de la Vida; el cliente envía comandos, no estado; persistir antes de difundir.                                                                                                                                                         |
 | 4   | Decisión técnica                   | Comando `attack` (nombre de ADR-020); evento único `basicAttackResolved` con el estado ya avanzado; snapshot de combate congelado; orden de sorteos; serialización por sala y sin re-sorteo tras un conflicto; rechazo de claves desconocidas; códigos de error. |
 | 5   | Pendiente                          | Ver [Pendientes](#pendientes).                                                                                                                                                                                                                                   |

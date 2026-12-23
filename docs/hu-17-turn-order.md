@@ -2,19 +2,19 @@
 
 > Estado: **implementado en Combat** el inicio de batalla desde una sala `PREPARING`, la cola de turnos
 > inmutable, el avance de turno del lado del servidor, `battleStarted`/`turnAdvanced` con `seq`, el ticket de un
-> solo uso, `resume`/`snapshot` y el latido, según [ADR-020](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/adr/ADR-020-realtime-combat.md).
+> solo uso, `resume`/`snapshot` y el latido, según [ADR-020](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/adr/ADR-020-realtime-combat.md).
 > **No implementa** ataque, daño, habilidades, Poder, fin de batalla ni abandono (HU-18, HU-19, HU-21).
 > _Actualización:_ el ataque básico ya existe en [HU-18](hu-18-basic-attack.md) y usa el avance de turno de este
 > documento; `BattleView` ganó de forma **aditiva** `combatants[]` (Vida) y `battle.combatants` se guarda con la
 > migración `007`. Nada de lo descrito aquí cambió de significado._
-> Contrato: [hu-17-battle-turn-order-v1.md](https://github.com/Nexus-Battle-VI/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-17-battle-turn-order-v1.md).
+> Contrato: [hu-17-battle-turn-order-v1.md](https://github.com/Dabji/Nexus-Battle-Infrastructure/blob/develop/docs/contracts/hu-17-battle-turn-order-v1.md).
 
 ## Trazabilidad
 
 | Elemento             | Referencia                                                                                                             |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Historia / requisito | [HU-17 #26](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/26) · RF-17 · EPIC-06                    |
-| Task de Combat       | [HU-17.2 #406](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/406)                                  |
+| Historia / requisito | [HU-17 #26](https://github.com/Dabji/Nexus-Battle-Management/issues/26) · RF-17 · EPIC-06                              |
+| Task de Combat       | [HU-17.2 #406](https://github.com/Dabji/Nexus-Battle-Management/issues/406)                                            |
 | Bloqueada por        | HU-14 (crear sala), HU-15 (unirse), HU-16 (elegibilidad precombate), HU-24 (motor pseudoaleatorio) — las cuatro `Done` |
 
 ## Flujo
