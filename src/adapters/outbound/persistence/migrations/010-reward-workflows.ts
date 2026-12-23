@@ -93,8 +93,12 @@ export const up = async (db: Db): Promise<void> => {
 
   const workflows = db.collection('reward-workflows')
 
-  await workflows.createIndex({ state: 1 }, { name: 'state_1' })
-  await workflows.createIndex({ battleId: 1, playerId: 1 }, { name: 'battleId_1_playerId_1' })
+  await workflows.createIndex({ state: 1 }, { name: 'state_1' }, undefined)
+  await workflows.createIndex(
+    { battleId: 1, playerId: 1 },
+    { name: 'battleId_1_playerId_1' },
+    undefined,
+  )
 }
 
 export const down = async (db: Db): Promise<void> => {

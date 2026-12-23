@@ -132,5 +132,5 @@ export const up = async (db: Db): Promise<void> => {
   })
 
   const evaluations = db.collection('ai-model-evaluations')
-  await evaluations.createIndex({ status: 1 }, { name: 'status_lookup' })
+  await evaluations.createIndex({ status: 1 }, { name: 'status_lookup' }, undefined)
 }

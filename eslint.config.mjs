@@ -31,6 +31,11 @@ export default defineConfig([
         { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
       ],
       'no-console': 'error',
+      // Las clases DTO se usan como forma de los datos y se devuelven objetos literales
+      // compatibles; exigir instancias creadas con 'new' no aporta nada aqui.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+      // `void x` marca a proposito un valor que se recibe y no se usa.
+      '@typescript-eslint/no-meaningless-void-operator': 'off',
       // Los decoradores de Nest y class-validator introducen efectos que las
       // reglas de tipos no pueden modelar; se acotan a las capas exteriores.
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
