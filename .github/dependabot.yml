@@ -32,6 +32,30 @@ updates:
         update-types:
           - version-update:semver-major
 
+  # Python del entrenamiento de la IA (uv): mensual y agrupado
+  - package-ecosystem: uv
+    directory: /ai
+    target-branch: develop
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Bogota
+    open-pull-requests-limit: 1
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      production-dependencies:
+        patterns:
+          - '*'
+    # Los saltos de versión mayor se deciden a mano.
+    ignore:
+      - dependency-name: '*'
+        update-types:
+          - version-update:semver-major
+
   # GitHub Actions: mensual y agrupado
   - package-ecosystem: github-actions
     directory: /

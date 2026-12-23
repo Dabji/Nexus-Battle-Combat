@@ -86,7 +86,7 @@ export class MongoBattleRoomRepository implements BattleRoomRepositoryPort {
   }
 
   async findByTournamentOperationId(operationId: string): Promise<BattleRoom | null> {
-    const document = await this.rooms.findOne({ 'tournament.operationId': operationId })
+    const document = await this.rooms.findOne({ 'tournament.operationId': { $eq: operationId } })
 
     return document === null ? null : BattleRoom.restore(toSnapshot(document))
   }
