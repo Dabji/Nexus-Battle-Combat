@@ -1,7 +1,7 @@
 # EN-037.3 — Evaluación y promoción automática de modelos
 
-Management [#572](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/572),
-hijo de [EN-037 #556](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/556).
+Management [#572](https://github.com/Dabji/Nexus-Battle-Management/issues/572),
+hijo de [EN-037 #556](https://github.com/Dabji/Nexus-Battle-Management/issues/556).
 Continúa el registry de #570, el worker de training de #571 y el harness
 reproducible de #569. No despliega un servicio nuevo ni modifica Infrastructure;
 eso corresponde a #573/#574.

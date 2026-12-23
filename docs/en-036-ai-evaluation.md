@@ -1,11 +1,11 @@
 # EN-036.5 — Evaluación de políticas de IA con combates acelerados
 
-Management [#569](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/569),
-hijo de [EN-036 #555](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/555).
-Depende de [EN-036.1 #565](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/565),
-[EN-036.3 #567](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/567)
+Management [#569](https://github.com/Dabji/Nexus-Battle-Management/issues/569),
+hijo de [EN-036 #555](https://github.com/Dabji/Nexus-Battle-Management/issues/555).
+Depende de [EN-036.1 #565](https://github.com/Dabji/Nexus-Battle-Management/issues/565),
+[EN-036.3 #567](https://github.com/Dabji/Nexus-Battle-Management/issues/567)
 (ver [`en-036-neural-training.md`](en-036-neural-training.md)) y
-[EN-036.4 #568](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/568)
+[EN-036.4 #568](https://github.com/Dabji/Nexus-Battle-Management/issues/568)
 (ver [`en-036-neural-runtime.md`](en-036-neural-runtime.md)).
 
 ## Objetivo
