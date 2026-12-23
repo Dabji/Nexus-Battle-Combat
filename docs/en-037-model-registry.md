@@ -1,12 +1,12 @@
 # EN-037.1 — Model registry de IA en Combat
 
-Management [#570](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/570),
-hijo de [EN-037 #556](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/556).
+Management [#570](https://github.com/Dabji/Nexus-Battle-Management/issues/570),
+hijo de [EN-037 #556](https://github.com/Dabji/Nexus-Battle-Management/issues/556).
 Depende del contrato de runtime congelado por
-[EN-036.3 #567](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/567)/
-[EN-036.4 #568](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/568)
+[EN-036.3 #567](https://github.com/Dabji/Nexus-Battle-Management/issues/567)/
+[EN-036.4 #568](https://github.com/Dabji/Nexus-Battle-Management/issues/568)
 y reutiliza criterios de reproducibilidad de
-[EN-036.5 #569](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/569).
+[EN-036.5 #569](https://github.com/Dabji/Nexus-Battle-Management/issues/569).
 
 ## Principio central
 

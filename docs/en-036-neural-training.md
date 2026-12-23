@@ -1,10 +1,10 @@
 # EN-036.3 — Entrenamiento de la MLP y exportación ONNX
 
-Management [#567](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/567),
-hijo de [EN-036 #555](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/555).
-Depende de [EN-036.2 #566](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/566)
+Management [#567](https://github.com/Dabji/Nexus-Battle-Management/issues/567),
+hijo de [EN-036 #555](https://github.com/Dabji/Nexus-Battle-Management/issues/555).
+Depende de [EN-036.2 #566](https://github.com/Dabji/Nexus-Battle-Management/issues/566)
 (ver [`en-036-ai-dataset-pipeline.md`](en-036-ai-dataset-pipeline.md)) y de
-[EN-036.1 #565](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/565)
+[EN-036.1 #565](https://github.com/Dabji/Nexus-Battle-Management/issues/565)
 (ver [`en-036-mcts-teacher.md`](en-036-mcts-teacher.md)).
 
 **Offline, nunca productivo.** Igual que el resto de `ai/`: no expone HTTP,

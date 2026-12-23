@@ -1,9 +1,9 @@
 # nexus-combat-ai
 
 Pipeline reproducible de dataset Y entrenamiento para la IA de Combat
-(Management [EN-036.2 #566](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/566)
-y [EN-036.3 #567](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/567),
-hijos de [EN-036 #555](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/555)).
+(Management [EN-036.2 #566](https://github.com/Dabji/Nexus-Battle-Management/issues/566)
+y [EN-036.3 #567](https://github.com/Dabji/Nexus-Battle-Management/issues/567),
+hijos de [EN-036 #555](https://github.com/Dabji/Nexus-Battle-Management/issues/555)).
 
 **Offline, nunca productivo.** `ai/` no es un microservicio: no expone HTTP,
 no corre dentro del request path de Combat, y nada en el Node runtime lo

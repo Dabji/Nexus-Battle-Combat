@@ -1,13 +1,13 @@
 # EN-037.2 — Worker de reentrenamiento continuo con coalescing
 
-Management [#571](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/571),
-hijo de [EN-037 #556](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/556).
+Management [#571](https://github.com/Dabji/Nexus-Battle-Management/issues/571),
+hijo de [EN-037 #556](https://github.com/Dabji/Nexus-Battle-Management/issues/556).
 Depende del Model Registry de
-[EN-037.1 #570](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/570)
+[EN-037.1 #570](https://github.com/Dabji/Nexus-Battle-Management/issues/570)
 (ver [`en-037-model-registry.md`](en-037-model-registry.md)) y del pipeline
 de dataset/training ya construido en `ai/` por
-[EN-036.2 #566](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/566)/
-[EN-036.3 #567](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/567).
+[EN-036.2 #566](https://github.com/Dabji/Nexus-Battle-Management/issues/566)/
+[EN-036.3 #567](https://github.com/Dabji/Nexus-Battle-Management/issues/567).
 
 ## 1. Objetivo y alcance
 

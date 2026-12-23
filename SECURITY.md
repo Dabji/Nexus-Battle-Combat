@@ -1,29 +1,46 @@
-# Política de seguridad
+# 🔒 Política de seguridad / Security Policy
 
-## Alcance
+---
 
-Código de `Nexus-Battle-Combat`. Nexus Battles VI es un producto académico en desarrollo.
+# 🇪🇸 Español
 
-## Reporte de vulnerabilidades
+## Versiones
 
-Las vulnerabilidades **no se reportan mediante Issues públicas ni Pull Requests**. Se usa el reporte privado de vulnerabilidades de GitHub (pestaña _Security_), con componente, impacto, pasos reproducibles y configuración necesaria.
+| Versión              | Estado                                    |
+| -------------------- | ----------------------------------------- |
+| `main`               | Recibe correcciones, según disponibilidad |
+| Versiones anteriores | Sin soporte                               |
 
-## Controles del servicio
+**Combat** es parte de un proyecto académico terminado. No hay un tiempo de respuesta garantizado.
 
-- Verificación del token de acceso de Cognito en toda ruta no marcada como pública. Un binario de producción sin verificación **no arranca**.
-- Autorización por rol a partir de `cognito:groups`; los grupos desconocidos se descartan.
-- Contrato interno firmado con HMAC-SHA256, ventana de 30 segundos, comparación en tiempo constante y lista cerrada de servicios. Sin secreto configurado, niega con `503`.
-- Validación de entrada que rechaza propiedades no declaradas.
-- Imagen de contenedor sin privilegios (`USER node`), sin ficheros de entorno ni credenciales.
-- OpenAPI interactivo deshabilitado en producción salvo decisión explícita.
+## Reportar una vulnerabilidad
 
-## Consideraciones específicas
+**No abras un issue público.** Usa el [reporte privado de GitHub](https://github.com/Dabji/Nexus-Battle-Combat/security/advisories/new) e incluye:
+
+- Qué parte está afectada y en qué commit.
+- Los pasos para reproducirlo.
+- El impacto que tendría.
+
+No adjuntes contraseñas, tokens ni datos de otras personas.
+
+## Particularidades de este repositorio
 
 - El servidor es la autoridad: el cliente envía comandos, nunca estado ni resultados.
 - La semilla y el estado del generador no se exponen mientras la batalla o simulación siga abierta.
 - El JWT nunca viaja en la URL del WebSocket (ADR-020).
 
-## Manejo de secretos
+## Identidad y secretos
 
-- `INTERNAL_SERVICE_AUTH_SECRET` y la contraseña de la base de datos llegan por variables de entorno; nunca se registran ni se incluyen en respuestas.
-- Ningún guion de prueba debe imprimir tokens de acceso.
+- En desarrollo el servicio puede arrancar sin autenticación (`AUTH_MODE=disabled`) para que sea fácil probarlo. **En producción se niega a arrancar así**: exige verificar cada token contra Amazon Cognito.
+- La configuración sensible llega por variables de entorno. `.env` está ignorado por Git y los archivos de ejemplo no contienen valores reales.
+- Ninguna evidencia, registro o captura debe incluir contraseñas ni tokens.
+
+---
+
+---
+
+# 🇺🇸 English
+
+Only `main` receives fixes, on a best-effort basis: this is a finished academic project.
+
+**Please do not open a public issue for a vulnerability.** Use GitHub's [private report](https://github.com/Dabji/Nexus-Battle-Combat/security/advisories/new) with the affected component and commit, the steps to reproduce it and its impact. Do not attach passwords, tokens or other people's data.

@@ -1,7 +1,7 @@
 # EN-037.5 — Validación E2E del aprendizaje continuo, promoción automática y recuperación ante fallos
 
-Management [#574](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/574),
-hijo de [EN-037 #556](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/556).
+Management [#574](https://github.com/Dabji/Nexus-Battle-Management/issues/574),
+hijo de [EN-037 #556](https://github.com/Dabji/Nexus-Battle-Management/issues/556).
 Valida que los componentes YA implementados por #570 (Model Registry), #571
 (Continuous Training Worker), #572 (Automatic Evaluation/Promotion) y #568/#569
 (NeuralPolicy/Evaluation Harness) funcionan **conectados**, de punta a punta,

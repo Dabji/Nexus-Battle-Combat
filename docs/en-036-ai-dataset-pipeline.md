@@ -1,9 +1,9 @@
 # EN-036.2 — Pipeline de dataset y entrenamiento en Python/PyTorch
 
-Management [#566](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/566)
-(hijo de [#555](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/555),
-depende de [#564](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/564)
-y de [#565](https://github.com/Nexus-Battle-VI/Nexus-Battle-Management/issues/565)/
+Management [#566](https://github.com/Dabji/Nexus-Battle-Management/issues/566)
+(hijo de [#555](https://github.com/Dabji/Nexus-Battle-Management/issues/555),
+depende de [#564](https://github.com/Dabji/Nexus-Battle-Management/issues/564)
+y de [#565](https://github.com/Dabji/Nexus-Battle-Management/issues/565)/
 [`docs/en-036-mcts-teacher.md`](en-036-mcts-teacher.md)).
 
 ## 1. Objetivo
