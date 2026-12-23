@@ -157,6 +157,7 @@ export const up = async (db: Db): Promise<void> => {
   await collection.createIndex(
     { battleId: 1, decisionSequence: 1 },
     { name: 'battle_decision_sequence_unique', unique: true },
+    undefined,
   )
-  await collection.createIndex({ generatedAt: 1 }, { name: 'generated_at' })
+  await collection.createIndex({ generatedAt: 1 }, { name: 'generated_at' }, undefined)
 }

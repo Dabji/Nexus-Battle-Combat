@@ -40,7 +40,7 @@ export class LeaveBattleRoom {
     const left = room.leave(playerId)
     const saved = await this.rooms.save(left, room.version)
 
-    if (stake !== null && stake.status === StakeStatus.Active) {
+    if (stake?.status === StakeStatus.Active) {
       this.releaser.releaseDeparted(saved.id, playerId, stake.holdOperationId, 'PARTICIPANT_LEFT')
     }
 

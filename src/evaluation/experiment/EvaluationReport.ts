@@ -354,7 +354,7 @@ export const buildEvaluationSummaryMarkdown = (summary: EvaluationSummary): stri
   lines.push(`# Reporte de evaluacion de politicas de IA (${summary.evaluationId})`)
   lines.push('')
 
-  if (summary.model !== null && summary.model.artifactPurpose === 'SMOKE_TEST') {
+  if (summary.model?.artifactPurpose === 'SMOKE_TEST') {
     lines.push('> **MODEL PURPOSE: SMOKE_TEST**')
     lines.push('>')
     lines.push(

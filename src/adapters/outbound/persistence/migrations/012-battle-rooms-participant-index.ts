@@ -21,8 +21,9 @@ export const up = async (db: Db): Promise<void> => {
   await rooms.createIndex(
     { 'teams.participants.playerId': 1, status: 1 },
     { name: PARTICIPANT_INDEX },
+    undefined,
   )
-  await rooms.createIndex({ createdBy: 1, status: 1 }, { name: CREATOR_INDEX })
+  await rooms.createIndex({ createdBy: 1, status: 1 }, { name: CREATOR_INDEX }, undefined)
 }
 
 export const down = async (db: Db): Promise<void> => {

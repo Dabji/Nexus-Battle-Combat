@@ -512,9 +512,7 @@ describe('UseSkill — rechazos: 0 sorteos y nada cambia', () => {
     const { useCase, sequence, room, saves } = await setup({}, [])
     const before = JSON.stringify((await room()).toSnapshot())
 
-    await expect(useCase.execute(command(patch as Partial<UseSkillInput>))).rejects.toBeInstanceOf(
-      errorClass,
-    )
+    await expect(useCase.execute(command(patch))).rejects.toBeInstanceOf(errorClass)
 
     expect(sequence.consumed()).toBe(0)
     expect(saves()).toBe(0)
