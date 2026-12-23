@@ -1,8 +1,0 @@
-blank_issues_enabled: true
-contact_links:
-  - name: 🔒 Vulnerabilidad / Security vulnerability
-    url: https://github.com/Dabji/Nexus-Battle-Combat/security/advisories/new
-    about: Repórtala en privado. / Please report it privately.
-  - name: 🎓 Guía de aprendizaje / Learning guide
-    url: https://github.com/Dabji/Nexus-Battle-Combat/blob/main/LEARN.md
-    about: Preguntas de estudio sobre el proyecto. / Study questions about the project.
