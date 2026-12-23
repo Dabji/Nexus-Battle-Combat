@@ -178,10 +178,12 @@ export const up = async (db: Db): Promise<void> => {
   await versions.createIndex(
     { 'trainingLineage.trainingRunId': 1 },
     { name: 'training_run_id_unique', unique: true },
+    undefined,
   )
   await versions.createIndex(
     { 'artifactLineage.modelStateSha256': 1 },
     { name: 'model_state_sha256' },
+    undefined,
   )
   // Enforza en el motor (#570 §41-42) que como maximo una version este
   // ACTIVE a la vez -- nunca confiar solo en `findActive()` + `if null,
@@ -190,6 +192,7 @@ export const up = async (db: Db): Promise<void> => {
   await versions.createIndex(
     { state: 1 },
     { name: 'active_unique', unique: true, partialFilterExpression: { state: 'ACTIVE' } },
+    undefined,
   )
 
   await db.createCollection('ai-model-artifacts', {

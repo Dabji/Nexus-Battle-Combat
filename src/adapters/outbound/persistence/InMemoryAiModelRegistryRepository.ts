@@ -80,8 +80,7 @@ export class InMemoryAiModelRegistryRepository implements AiModelRegistryReposit
     const matches =
       expected === null
         ? current === null
-        : current !== null &&
-          current.modelVersion === expected.modelVersion &&
+        : current?.modelVersion === expected.modelVersion &&
           current.modelRevision === expected.modelRevision &&
           current.generation === expected.generation
     if (!matches) return Promise.resolve(null)

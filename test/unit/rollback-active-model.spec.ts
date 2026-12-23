@@ -34,7 +34,6 @@ describe('RollbackActiveModel (EN-037.3, Management #572 §10)', () => {
       reason: 'fallo operacional confirmado',
     })
 
-    // eslint-disable-next-line @typescript-eslint/unbound-method -- propiedad jest.fn, no metodo real.
     expect(registry.rollbackToSuperseded).toHaveBeenCalledWith('model-v1')
     // eslint-disable-next-line @typescript-eslint/unbound-method -- puerto reemplazado por jest.fn.
     expect(ledger.appendRollbackEvent).toHaveBeenCalledWith(
@@ -76,7 +75,6 @@ describe('RollbackActiveModel (EN-037.3, Management #572 §10)', () => {
       reason: 'retry',
     })
 
-    // eslint-disable-next-line @typescript-eslint/unbound-method -- propiedad jest.fn, no metodo real.
     expect(registry.rollbackToSuperseded).not.toHaveBeenCalled()
     // eslint-disable-next-line @typescript-eslint/unbound-method -- puerto reemplazado por jest.fn.
     expect(ledger.appendRollbackEvent).not.toHaveBeenCalled()

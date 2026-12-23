@@ -88,8 +88,12 @@ export const up = async (db: Db): Promise<void> => {
 
   const rooms = db.collection('battle-rooms')
 
-  await rooms.createIndex({ status: 1 }, { name: 'status_1' })
-  await rooms.createIndex({ status: 1, createdAt: -1 }, { name: 'status_1_createdAt_-1' })
+  await rooms.createIndex({ status: 1 }, { name: 'status_1' }, undefined)
+  await rooms.createIndex(
+    { status: 1, createdAt: -1 },
+    { name: 'status_1_createdAt_-1' },
+    undefined,
+  )
 }
 
 export const down = async (db: Db): Promise<void> => {

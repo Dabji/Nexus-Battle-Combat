@@ -44,7 +44,7 @@ export const up = async (db: Db): Promise<void> => {
   await db.collection('battle-drop-workflows').createIndex({ state: 1, createdAt: 1 })
   await db
     .collection('battle-drop-workflows')
-    .createIndex({ battleId: 1, defeatEventSeq: 1 }, { unique: true })
+    .createIndex({ battleId: 1, defeatEventSeq: 1 }, { unique: true }, undefined)
   await db.createCollection('battle-drop-settlements', {
     validator: {
       $jsonSchema: {

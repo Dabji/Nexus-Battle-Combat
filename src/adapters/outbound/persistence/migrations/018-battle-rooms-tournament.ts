@@ -77,6 +77,7 @@ export const up = async (db: Db): Promise<void> => {
       unique: true,
       partialFilterExpression: { 'tournament.operationId': { $exists: true } },
     },
+    undefined,
   )
 }
 
