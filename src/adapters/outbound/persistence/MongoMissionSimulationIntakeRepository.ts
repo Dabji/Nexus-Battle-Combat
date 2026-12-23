@@ -35,12 +35,12 @@ export class MongoMissionSimulationIntakeRepository implements MissionSimulation
     requestHash: string,
   ): Promise<MissionSimulationIntakeRecord> {
     await this.records.updateOne(
-      { _id: operationId },
-      { $setOnInsert: { _id: operationId, requestHash, receivedAt: new Date() } },
+      { _id: { $eq: operationId } },
+      { $setOnInsert: { requestHash, receivedAt: new Date() } },
       { upsert: true },
     )
 
-    const stored = await this.records.findOne({ _id: operationId })
+    const stored = await this.records.findOne({ _id: { $eq: operationId } })
     if (stored === null) {
       throw new Error(`La operacion ${operationId} no existe tras reservarla.`)
     }
@@ -53,7 +53,7 @@ export class MongoMissionSimulationIntakeRepository implements MissionSimulation
   }
 
   async resultOf(operationId: string): Promise<MissionSimulationResult | null> {
-    return (await this.results.findOne({ _id: operationId }))?.result ?? null
+    return (await this.results.findOne({ _id: { $eq: operationId } }))?.result ?? null
   }
 
   async saveResultIfAbsent(
@@ -61,15 +61,15 @@ export class MongoMissionSimulationIntakeRepository implements MissionSimulation
     requestHash: string,
     result: MissionSimulationResult,
   ): Promise<MissionSimulationResult> {
-    const intake = await this.records.findOne({ _id: operationId })
+    const intake = await this.records.findOne({ _id: { $eq: operationId } })
     if (intake?.requestHash !== requestHash)
       throw new Error('La solicitud no coincide con la operacion reservada.')
     await this.results.updateOne(
-      { _id: operationId },
-      { $setOnInsert: { _id: operationId, requestHash, completedAt: new Date(), result } },
+      { _id: { $eq: operationId } },
+      { $setOnInsert: { requestHash, completedAt: new Date(), result } },
       { upsert: true },
     )
-    const stored = await this.results.findOne({ _id: operationId })
+    const stored = await this.results.findOne({ _id: { $eq: operationId } })
     if (stored?.requestHash !== requestHash)
       throw new Error('Resultado de simulacion inconsistente.')
     return stored.result
