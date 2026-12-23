@@ -83,7 +83,7 @@ describe('MongoCombatDecisionTelemetryRepository', () => {
     await expect(
       db!
         .collection<RawTelemetryDocument>(COMBAT_DECISION_EVENTS_COLLECTION)
-        .insertOne(endTurnDocument as unknown as RawTelemetryDocument),
+        .insertOne(endTurnDocument),
     ).resolves.toMatchObject({ acknowledged: true })
   })
 

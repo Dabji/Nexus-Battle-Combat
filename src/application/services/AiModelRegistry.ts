@@ -340,8 +340,7 @@ export class AiModelRegistry {
     const matchesExpected =
       resolvedExpected === null
         ? currentReference === null
-        : currentReference !== null &&
-          currentReference.modelVersion === resolvedExpected.modelVersion &&
+        : currentReference?.modelVersion === resolvedExpected.modelVersion &&
           currentReference.modelRevision === resolvedExpected.revision
     if (!matchesExpected) throw new ActiveModelConflictError()
 

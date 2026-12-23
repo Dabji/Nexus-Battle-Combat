@@ -405,6 +405,7 @@ export const up = async (db: Db): Promise<void> => {
       unique: true,
       partialFilterExpression: { eventType: 'COMBAT_DECISION' },
     },
+    undefined,
   )
   await collection.createIndex(
     { origin: 1, battleId: 1 },
@@ -413,6 +414,11 @@ export const up = async (db: Db): Promise<void> => {
       unique: true,
       partialFilterExpression: { eventType: 'COMBAT_DECISION_OUTCOME' },
     },
+    undefined,
   )
-  await collection.createIndex({ schemaVersion: 1, occurredAt: 1 }, { name: 'schema_occurred_at' })
+  await collection.createIndex(
+    { schemaVersion: 1, occurredAt: 1 },
+    { name: 'schema_occurred_at' },
+    undefined,
+  )
 }

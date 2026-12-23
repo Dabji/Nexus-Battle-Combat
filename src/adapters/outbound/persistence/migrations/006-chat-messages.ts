@@ -86,12 +86,18 @@ export const up = async (db: Db): Promise<void> => {
   await messages.createIndex(
     { channelKey: 1, seq: 1 },
     { name: 'channelKey_1_seq_1', unique: true },
+    undefined,
   )
   await messages.createIndex(
     { senderId: 1, commandId: 1 },
     { name: 'senderId_1_commandId_1', unique: true },
+    undefined,
   )
-  await messages.createIndex({ expiresAt: 1 }, { name: 'expiresAt_ttl', expireAfterSeconds: 0 })
+  await messages.createIndex(
+    { expiresAt: 1 },
+    { name: 'expiresAt_ttl', expireAfterSeconds: 0 },
+    undefined,
+  )
 }
 
 export const down = async (db: Db): Promise<void> => {

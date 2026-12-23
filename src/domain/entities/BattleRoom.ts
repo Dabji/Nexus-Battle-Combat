@@ -951,8 +951,7 @@ export class BattleRoom {
     if (participant.displayName !== null) {
       const normalized = participant.displayName.trim().toLowerCase()
       const collides = allParticipants.some(
-        (existing) =>
-          existing.displayName !== null && existing.displayName.trim().toLowerCase() === normalized,
+        (existing) => existing.displayName?.trim().toLowerCase() === normalized,
       )
 
       if (collides) {
